@@ -22,6 +22,7 @@ def _run_generation(
     job_id: str,
     topic: str,
     user_id: int,
+    *,
     difficulty: str = "beginner",
     additional_instructions: str | None = None,
     include_questions: bool = True,
@@ -180,17 +181,17 @@ def course_create(request: HttpRequest) -> HttpResponse:
     )
     thread = threading.Thread(
         target=_run_generation,
-        args=(
-            str(job.id),
-            topic,
-            request.user.id,
-            form.cleaned_data["difficulty"],
-            form.cleaned_data.get("additional_instructions") or None,
-            include_questions,
-            num_exercises,
-            include_flashcards,
-            num_flashcards,
-        ),
+        kwargs={
+            "job_id": str(job.id),
+            "topic": topic,
+            "user_id": request.user.id,
+            "difficulty": form.cleaned_data["difficulty"],
+            "additional_instructions": form.cleaned_data.get("additional_instructions") or None,
+            "include_questions": include_questions,
+            "num_exercises": num_exercises,
+            "include_flashcards": include_flashcards,
+            "num_flashcards": num_flashcards,
+        },
         daemon=True,
     )
     thread.start()

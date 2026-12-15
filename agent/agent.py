@@ -79,7 +79,7 @@ COURSE_GENERATOR_INSTRUCTIONS = """You are an educational content designer. You 
 Keep explanations clear and concise. Make exercises fun and instructive. Always respect the difficulty level and any additional instructions."""
 
 
-def get_course_generator_agent(model: str = "openai:gpt-5-mini") -> Agent[None, CourseContent]:
+def get_course_generator_agent(*, model: str = "openai:gpt-5-mini") -> Agent[None, CourseContent]:
     """Build the course generator agent with the given model string (e.g. openai:gpt-5-mini)."""
     return Agent(
         model,

@@ -8,6 +8,7 @@ from agent.agent import CourseContent, get_agent, get_agent_model
 
 def run_course_generator_sync(
     topic: str,
+    *,
     difficulty: str = "beginner",
     additional_instructions: str | None = None,
     include_questions: bool = True,
