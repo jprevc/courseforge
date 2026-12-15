@@ -6,7 +6,7 @@ from django.test import Client
 from django.urls import reverse
 from pytest_django.asserts import assertTemplateUsed
 
-from .models import Course
+from .models import Course, Exercise
 
 
 @pytest.mark.django_db
@@ -77,3 +77,22 @@ def test_course_detail_uses_template(client: Client, my_course: Course) -> None:
     """Course detail renders the correct template."""
     response = client.get(reverse("courses:detail", kwargs={"slug": my_course.slug}))
     assertTemplateUsed(response, "courses/course_detail.html")
+
+
+@pytest.mark.django_db
+def test_exercise_post_non_numeric_answer_is_incorrect_not_500(
+    client: Client, my_course: Course, teacher: User
+) -> None:
+    """A non-numeric multiple-choice answer is graded incorrect with nothing selected."""
+    Exercise.objects.create(
+        course=my_course,
+        order_index=0,
+        exercise_type=Exercise.ExerciseType.MULTIPLE_CHOICE,
+        question="Q?",
+        payload={"options": ["a", "b"], "correct_index": 0},
+    )
+    client.force_login(teacher)
+    response = client.post(reverse("courses:exercise", kwargs={"slug": my_course.slug, "index": 0}), {"answer": "abc"})
+    assert response.status_code == 200
+    assert response.context["correct"] is False
+    assert response.context["selected_answer"] is None
