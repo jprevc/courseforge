@@ -1,5 +1,7 @@
 """Forms for course creation and other course-related input."""
 
+from typing import Any
+
 from django import forms
 
 
@@ -72,8 +74,8 @@ class CreateCourseForm(forms.Form):
         help_text="Leave blank to let the agent decide.",
     )
 
-    def clean(self):
-        cleaned_data = super().clean()
+    def clean(self) -> dict[str, Any]:
+        cleaned_data = super().clean() or {}
         include_questions = cleaned_data.get("include_questions")
         include_flashcards = cleaned_data.get("include_flashcards")
 

@@ -1,0 +1,8 @@
+# The adapter for factory-shots (jprevc/software-factory's tools/): how to start this app, and which pages to shoot.
+serve  = "scripts/demo-server {port} {db}"
+health = "/"
+[pages]
+home = "/"
+browse = "/courses/"
+course = "/courses/intro-to-astronomy/"
+flashcards = "/courses/intro-to-astronomy/flashcards/"
