@@ -318,13 +318,23 @@ def flashcards_view(request: HttpRequest, slug: str) -> HttpResponse:
     )
 
 
-def _check_multiple_choice(exercise: Exercise, selected_index: Any) -> bool:
-    """Return True if the selected option index matches the correct answer."""
+def _parse_answer_index(raw: Any) -> int | None:
+    """Return the submitted answer as an int, or None if missing, empty or non-numeric."""
+    if not isinstance(raw, str) or raw == "":
+        return None
     try:
-        idx = int(selected_index)
-        return 0 <= idx < len(exercise.payload.get("options", [])) and idx == exercise.payload.get("correct_index")
-    except (TypeError, ValueError):
+        return int(raw)
+    except ValueError:
+        return None
+
+
+def _check_multiple_choice(exercise: Exercise, selected_index: int | None) -> bool:
+    """Return True if the selected option index matches the correct answer."""
+    if selected_index is None:
         return False
+    return 0 <= selected_index < len(exercise.payload.get("options", [])) and selected_index == exercise.payload.get(
+        "correct_index"
+    )
 
 
 def _check_matching(exercise: Exercise, selected_by_left: dict[int, Any]) -> bool:
@@ -355,11 +365,11 @@ def exercise_view(request: HttpRequest, slug: str, index: int) -> HttpResponse:
 
     if request.method == "POST":
         correct = False
-        selected_answer = None
+        selected_index = None
         matching_result = None
         if exercise.exercise_type == Exercise.ExerciseType.MULTIPLE_CHOICE:
-            selected_answer = request.POST.get("answer")
-            correct = _check_multiple_choice(exercise, selected_answer)
+            selected_index = _parse_answer_index(request.POST.get("answer"))
+            correct = _check_multiple_choice(exercise, selected_index)
         elif exercise.exercise_type == Exercise.ExerciseType.MATCHING_PAIRS:
             pairs = exercise.payload.get("pairs", [])
             selected = {i: request.POST.get(f"match_{i}") for i in range(len(pairs))}
@@ -397,9 +407,7 @@ def exercise_view(request: HttpRequest, slug: str, index: int) -> HttpResponse:
             "answered": True,
             "correct": correct,
             "explanation": exercise.payload.get("explanation", ""),
-            "selected_answer": (
-                int(selected_answer) if isinstance(selected_answer, str) and selected_answer != "" else None
-            ),
+            "selected_answer": selected_index,
             "matching_result": matching_result,
         }
         return render(request, "courses/exercise.html", context)
