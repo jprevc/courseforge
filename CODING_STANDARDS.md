@@ -25,6 +25,7 @@ Each is a judgement call: report it with the hunk and the reason.
 - **Clear function names:** a function is named for what it does or returns, in full words, private functions (`_name`) too: `format_time_of_day`, not `clock`; `build_run_entry`, not `_run`. A short or cryptic name (`when`, `_kind_of`) that the reader must look up is a finding.
 - **Private functions, not inline ones:** a helper is a module-level `_name` function that takes what it needs as arguments, not a function defined inside another function. A nested `def` holding more than a line or two is a finding.
 - **Functions that do real work have a docstring:** private ones too. A function with several steps, a loop, a retry or process handling, and no docstring, is a finding.
+- **Tests are pytest, not unittest:** a test is a module-level `test_*` function using bare `assert`, `pytest.raises`, fixtures (`tmp_path`, `monkeypatch`, `capsys`, `conftest.py`) and `pytest.mark.parametrize`. No `unittest.TestCase` subclasses, `setUp`/`tearDown`, or `self.assert*` calls; in a Django repo, pytest-django's `client`, `django_user_model` and `pytest.mark.django_db` replace `django.test.TestCase`. `unittest.mock` is fine. A new or touched `TestCase` class is a finding.
 
 ## Screenshots for UI changes
 

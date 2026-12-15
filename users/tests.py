@@ -2,101 +2,105 @@
 
 from urllib.parse import urlparse
 
-from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+import pytest
+from django.contrib.auth.models import User
+from django.test import Client
 from django.urls import reverse
-
-User = get_user_model()
-
-
-class RegisterViewTests(TestCase):
-    """Tests for the registration flow."""
-
-    def test_register_get_returns_200(self) -> None:
-        """GET register page returns 200."""
-        client = Client()
-        response = client.get(reverse("register"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "users/register.html")
-
-    def test_register_post_creates_user_and_redirects(self) -> None:
-        """POST with valid data creates user, logs in, and redirects to dashboard."""
-        client = Client()
-        response = client.post(
-            reverse("register"),
-            {
-                "username": "newuser",
-                "password1": "ComplexPass123!",
-                "password2": "ComplexPass123!",
-            },
-        )
-        self.assertRedirects(response, reverse("dashboard"))
-        self.assertTrue(User.objects.filter(username="newuser").exists())
-        user = User.objects.get(username="newuser")
-        self.assertTrue(user.check_password("ComplexPass123!"))
-        # Session should have user logged in; dashboard should be accessible
-        dashboard_response = client.get(reverse("dashboard"))
-        self.assertEqual(dashboard_response.status_code, 200)
-
-    def test_register_post_invalid_data_returns_form_errors(self) -> None:
-        """POST with invalid data (e.g. password mismatch) re-renders form with errors."""
-        client = Client()
-        response = client.post(
-            reverse("register"),
-            {
-                "username": "newuser",
-                "password1": "ComplexPass123!",
-                "password2": "DifferentPass123!",
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username="newuser").exists())
-        self.assertContains(response, "password", status_code=200)
+from pytest_django.asserts import assertContains, assertRedirects, assertTemplateUsed
 
 
-class LoginViewTests(TestCase):
-    """Tests for the login flow."""
+@pytest.fixture
+def login_user(django_user_model: type[User]) -> User:
+    """Returns a saved user "testuser" who can log in."""
+    user = django_user_model.objects.create_user(username="testuser", password="testpass123")
+    return user
 
-    def setUp(self) -> None:
-        self.user = User.objects.create_user(username="testuser", password="testpass123")
 
-    def test_login_get_returns_200(self) -> None:
-        """GET login page returns 200."""
-        client = Client()
-        response = client.get(reverse("login"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "users/login.html")
+@pytest.mark.django_db
+def test_register_get_returns_200(client: Client) -> None:
+    """GET register page returns 200."""
+    response = client.get(reverse("register"))
+    assert response.status_code == 200
+    assertTemplateUsed(response, "users/register.html")
 
-    def test_login_post_valid_credentials_redirects(self) -> None:
-        """POST with valid credentials logs in and redirects."""
-        client = Client()
-        response = client.post(
-            reverse("login"),
-            {"username": "testuser", "password": "testpass123"},
-        )
-        self.assertEqual(response.status_code, 302)
-        # Session should have user logged in
-        dashboard_response = client.get(reverse("dashboard"))
-        self.assertEqual(dashboard_response.status_code, 200)
-        self.assertEqual(dashboard_response.wsgi_request.user.username, "testuser")
 
-    def test_login_post_invalid_credentials_returns_form_errors(self) -> None:
-        """POST with wrong password re-renders login form; user is not logged in."""
-        client = Client()
-        response = client.post(
-            reverse("login"),
-            {"username": "testuser", "password": "wrongpassword"},
-        )
-        self.assertEqual(response.status_code, 200)
-        # Still on login page (not redirected); unauthenticated user cannot access dashboard
-        dashboard_response = client.get(reverse("dashboard"))
-        self.assertEqual(dashboard_response.status_code, 302)
-        location = dashboard_response.get("Location", "")
-        self.assertEqual(urlparse(location).path, reverse("login"))
+@pytest.mark.django_db
+def test_register_post_creates_user_and_redirects(client: Client, django_user_model: type[User]) -> None:
+    """POST with valid data creates user, logs in, and redirects to dashboard."""
+    response = client.post(
+        reverse("register"),
+        {
+            "username": "newuser",
+            "password1": "ComplexPass123!",
+            "password2": "ComplexPass123!",
+        },
+    )
+    assertRedirects(response, reverse("dashboard"))
+    user = django_user_model.objects.get(username="newuser")
+    assert user.check_password("ComplexPass123!")
+    # Session should have user logged in; dashboard should be accessible
+    dashboard_response = client.get(reverse("dashboard"))
+    assert dashboard_response.status_code == 200
 
-    def test_login_redirect_authenticated_user(self) -> None:
-        """Authenticated user visiting login is redirected (redirect_authenticated_user)."""
-        client = Client()
-        client.force_login(self.user)
-        response = client.get(reverse("login"))
-        self.assertEqual(response.status_code, 302)
+
+@pytest.mark.django_db
+def test_register_post_invalid_data_returns_form_errors(client: Client, django_user_model: type[User]) -> None:
+    """POST with invalid data (e.g. password mismatch) re-renders form with errors."""
+    response = client.post(
+        reverse("register"),
+        {
+            "username": "newuser",
+            "password1": "ComplexPass123!",
+            "password2": "DifferentPass123!",
+        },
+    )
+    assert response.status_code == 200
+    assert not django_user_model.objects.filter(username="newuser").exists()
+    assertContains(response, "password", status_code=200)
+
+
+@pytest.mark.django_db
+def test_login_get_returns_200(client: Client) -> None:
+    """GET login page returns 200."""
+    response = client.get(reverse("login"))
+    assert response.status_code == 200
+    assertTemplateUsed(response, "users/login.html")
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("login_user")
+def test_login_post_valid_credentials_redirects(client: Client) -> None:
+    """POST with valid credentials logs in and redirects."""
+    response = client.post(
+        reverse("login"),
+        {"username": "testuser", "password": "testpass123"},
+    )
+    assert response.status_code == 302
+    # Session should have user logged in
+    dashboard_response = client.get(reverse("dashboard"))
+    assert dashboard_response.status_code == 200
+    assert dashboard_response.wsgi_request.user.username == "testuser"
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("login_user")
+def test_login_post_invalid_credentials_returns_form_errors(client: Client) -> None:
+    """POST with wrong password re-renders login form; user is not logged in."""
+    response = client.post(
+        reverse("login"),
+        {"username": "testuser", "password": "wrongpassword"},
+    )
+    assert response.status_code == 200
+    # Still on login page (not redirected); unauthenticated user cannot access dashboard
+    dashboard_response = client.get(reverse("dashboard"))
+    assert dashboard_response.status_code == 302
+    location = dashboard_response.get("Location", "")
+    assert urlparse(location).path == reverse("login")
+
+
+@pytest.mark.django_db
+def test_login_redirect_authenticated_user(client: Client, login_user: User) -> None:
+    """Authenticated user visiting login is redirected (redirect_authenticated_user)."""
+    client.force_login(login_user)
+    response = client.get(reverse("login"))
+    assert response.status_code == 302
