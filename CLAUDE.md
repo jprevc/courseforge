@@ -1,0 +1,19 @@
+# CourseForge
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for jprevc/courseforge, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` plus `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.
+
+### Checks
+
+The checks CI runs (`.github/workflows/ci.yml`): `uv run ruff check . && uv run black --check . && uv run mypy . && uv run pytest`. While iterating, run one app's tests: `uv run pytest <app>/tests.py`. Without `OPENAI_API_KEY` the one agent-building test is skipped; no test calls the LLM.
