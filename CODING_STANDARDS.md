@@ -7,6 +7,7 @@ What a review checks a diff against. `ruff`, `black` and `mypy .` (see `CLAUDE.m
 - **Imports are sorted** by ruff's isort rules, with the lint selection in `pyproject.toml` (`DJ` included, as this is a Django repo).
 - **The whole repo is type-checked, tests included:** `mypy .` runs in the check command and CI, with `check_untyped_defs`, `warn_unused_ignores` and `warn_redundant_casts`.
 - **All Python code is fully annotated:** every function in every file (source, tests, fixtures, `conftest.py`, scripts) has hints on every parameter and its return (`disallow_untyped_defs`, `disallow_incomplete_defs`). A test returns `-> None`. No override loosens this for any module. No new `# type: ignore` or `noqa` without a comment saying why.
+- **Every Python file, scripts included:** every Python rule here binds every Python file, including extension-less scripts (`bin/`, `scripts/`, `host/`); a finding in a script is a finding like any other. Ruff's `D1` rules enforce the missing docstrings in the check command.
 
 ## Rules
 

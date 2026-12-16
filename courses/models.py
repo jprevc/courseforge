@@ -1,3 +1,5 @@
+"""Models for courses and their exercises."""
+
 import uuid
 
 from django.conf import settings

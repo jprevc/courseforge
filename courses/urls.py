@@ -1,3 +1,5 @@
+"""URL routes for courses, generation jobs, notifications and exercises."""
+
 from django.urls import path, register_converter
 
 from . import views
@@ -13,9 +15,11 @@ class UnicodeSlugConverter:
     regex = r"[-\w]+"
 
     def to_python(self, value: str) -> str:
+        """Returns the URL fragment unchanged as the Python value."""
         return value
 
     def to_url(self, value: str) -> str:
+        """Returns the value unchanged as the URL fragment."""
         return value
 
 

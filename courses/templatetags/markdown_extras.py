@@ -1,3 +1,5 @@
+"""Template filters that render Markdown."""
+
 from typing import cast
 
 import markdown

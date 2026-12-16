@@ -1,3 +1,5 @@
+"""Admin registration for user progress."""
+
 from django.contrib import admin
 
 from .models import UserProgress

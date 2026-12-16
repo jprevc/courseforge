@@ -75,6 +75,7 @@ class CreateCourseForm(forms.Form):
     )
 
     def clean(self) -> dict[str, Any]:
+        """Returns the cleaned data, rejecting a form that asks for neither questions nor flashcards."""
         cleaned_data = super().clean() or {}
         include_questions = cleaned_data.get("include_questions")
         include_flashcards = cleaned_data.get("include_flashcards")
