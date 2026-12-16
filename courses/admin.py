@@ -1,3 +1,5 @@
+"""Admin registration for courses and exercises."""
+
 from django.contrib import admin
 
 from .models import Course, Exercise

@@ -1,3 +1,5 @@
+"""Models recording a user's progress through exercises."""
+
 from django.conf import settings
 from django.db import models
 

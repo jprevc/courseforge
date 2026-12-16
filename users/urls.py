@@ -1,3 +1,5 @@
+"""URL routes for registration, login, logout and the dashboard."""
+
 from django.urls import path
 
 from . import views

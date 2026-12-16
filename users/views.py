@@ -1,3 +1,5 @@
+"""Views for registration, login, logout and the dashboard."""
+
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView, LogoutView
@@ -60,6 +62,7 @@ class RegisterView(FormView):
     success_url = reverse_lazy("dashboard")
 
     def form_valid(self, form: UserCreationForm) -> HttpResponse:
+        """Creates the user, logs them in and redirects to the success URL."""
         user = form.save()
         login(self.request, user)
         return super().form_valid(form)
