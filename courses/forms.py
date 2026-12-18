@@ -61,14 +61,14 @@ class CreateCourseForm(forms.Form):
     )
     num_exercises = forms.TypedChoiceField(
         choices=NUM_EXERCISES_CHOICES,
-        coerce=lambda v: int(v) if v != "" else None,
+        coerce=lambda value: int(value) if value != "" else None,
         required=False,
         label="Number of exercises",
         help_text="Short quiz (3) to longer course (10). Leave blank to let the agent decide.",
     )
     num_flashcards = forms.TypedChoiceField(
         choices=[("", "Agent decides"), (5, "5"), (10, "10"), (15, "15"), (20, "20")],
-        coerce=lambda v: int(v) if v != "" else None,
+        coerce=lambda value: int(value) if value != "" else None,
         required=False,
         label="Number of flashcards",
         help_text="Leave blank to let the agent decide.",
