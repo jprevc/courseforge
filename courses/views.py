@@ -58,10 +58,10 @@ def _run_generation(
 
         base_slug = slugify(content.title, allow_unicode=True) or "course"
         slug = base_slug
-        n = 1
+        suffix = 1
         while Course.objects.filter(slug=slug).exists():
-            slug = f"{base_slug}-{n}"
-            n += 1
+            slug = f"{base_slug}-{suffix}"
+            suffix += 1
         course = Course.objects.create(
             title=content.title,
             slug=slug,
@@ -75,27 +75,27 @@ def _run_generation(
         )
         for i, item in enumerate(content.exercises):
             if item.type == "multiple_choice" and item.multiple_choice:
-                mc = item.multiple_choice
+                multiple_choice = item.multiple_choice
                 Exercise.objects.create(
                     course=course,
                     order_index=i,
                     exercise_type=Exercise.ExerciseType.MULTIPLE_CHOICE,
-                    question=mc.question,
+                    question=multiple_choice.question,
                     payload={
-                        "options": mc.options,
-                        "correct_index": mc.correct_index,
-                        "explanation": mc.explanation,
+                        "options": multiple_choice.options,
+                        "correct_index": multiple_choice.correct_index,
+                        "explanation": multiple_choice.explanation,
                     },
                 )
             elif item.type == "matching" and item.matching:
-                mat = item.matching
+                matching = item.matching
                 Exercise.objects.create(
                     course=course,
                     order_index=i,
                     exercise_type=Exercise.ExerciseType.MATCHING_PAIRS,
-                    question=mat.question,
+                    question=matching.question,
                     payload={
-                        "pairs": [{"left": p.left, "right": p.right} for p in mat.pairs],
+                        "pairs": [{"left": pair.left, "right": pair.right} for pair in matching.pairs],
                     },
                 )
 
@@ -116,12 +116,12 @@ def _run_generation(
             message=f'Your course "{course.title}" is ready!',
             course=course,
         )
-    except Exception as e:
+    except Exception as error:
         try:
             close_old_connections()
             job = CourseGenerationJob.objects.get(pk=job_id)
             job.status = CourseGenerationJob.Status.FAILED
-            job.error = str(e)
+            job.error = str(error)
             job.status_message = "Failed"
             job.save(update_fields=["status", "error", "status_message"])
             Notification.objects.create(
@@ -225,18 +225,18 @@ def api_notifications(request: HttpRequest) -> HttpResponse:
         return JsonResponse({"detail": "Method not allowed."}, status=405)
     user_id = request.user.id
     assert user_id is not None
-    qs = Notification.objects.filter(user_id=user_id, read=False).order_by("-created_at")
+    unread_notifications = Notification.objects.filter(user_id=user_id, read=False).order_by("-created_at")
     items = [
         {
-            "id": n.id,
-            "message": n.message,
-            "course_slug": n.course.slug if n.course else None,
+            "id": notification.id,
+            "message": notification.message,
+            "course_slug": notification.course.slug if notification.course else None,
         }
-        for n in qs[:20]
+        for notification in unread_notifications[:20]
     ]
     return JsonResponse(
         {
-            "count": qs.count(),
+            "count": unread_notifications.count(),
             "items": items,
         }
     )
@@ -428,6 +428,8 @@ def exercise_view(request: HttpRequest, slug: str, index: int) -> HttpResponse:
         pairs = exercise.payload.get("pairs", [])
         right_indices = list(range(len(pairs)))
         random.shuffle(right_indices)
-        context["left_items"] = [p["left"] for p in pairs]
-        context["right_options"] = [(right_indices[k], pairs[right_indices[k]]["right"]) for k in range(len(pairs))]
+        context["left_items"] = [pair["left"] for pair in pairs]
+        context["right_options"] = [
+            (right_indices[position], pairs[right_indices[position]]["right"]) for position in range(len(pairs))
+        ]
     return render(request, "courses/exercise.html", context)

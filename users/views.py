@@ -26,7 +26,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     created_courses = list(request.user.created_courses.prefetch_related("exercises").all())
 
     # Build a per-course progress map: {course_id: completed_exercise_count}
-    course_ids = [c.pk for c in created_courses]
+    course_ids = [course.pk for course in created_courses]
     progress_qs = (
         UserProgress.objects.filter(user=request.user, exercise__course_id__in=course_ids)
         .values("exercise__course_id", "exercise_id")
