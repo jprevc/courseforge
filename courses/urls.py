@@ -30,7 +30,6 @@ app_name = "courses"
 urlpatterns = [
     path("", views.course_list, name="list"),
     path("create/", views.course_create, name="create"),
-    path("generating/<uuid:job_id>/", views.generating_view, name="generating"),
     path("api/job-status/<uuid:job_id>/", views.job_status_api, name="job_status"),
     path("api/notifications/", views.api_notifications, name="notifications"),
     path("api/notifications/mark-all-read/", views.api_mark_all_notifications_read, name="notifications_mark_read"),

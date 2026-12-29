@@ -199,13 +199,6 @@ def course_create(request: HttpRequest) -> HttpResponse:
 
 
 @login_required
-def generating_view(request: HttpRequest, job_id: str) -> HttpResponse:
-    """Show the generating progress page; JS polls job_status_api until complete."""
-    job = get_object_or_404(CourseGenerationJob, pk=job_id)
-    return render(request, "courses/generating.html", {"job": job})
-
-
-@login_required
 def job_status_api(request: HttpRequest, job_id: str) -> HttpResponse:
     """Return JSON {status, message, course_slug} for polling."""
     job = get_object_or_404(CourseGenerationJob, pk=job_id)

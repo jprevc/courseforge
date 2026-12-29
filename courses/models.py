@@ -38,7 +38,7 @@ class Course(models.Model):
 
 
 class CourseGenerationJob(models.Model):
-    """Tracks an async course generation; status is polled by the generating page."""
+    """Tracks an async course generation; status is polled by the course list page."""
 
     class Status(models.TextChoices):
         PENDING = "pending"
