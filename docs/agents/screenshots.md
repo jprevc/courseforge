@@ -16,4 +16,4 @@ Everything here runs on synthetic demo courses from `scripts/demo_data.py`, neve
 2. Read `cmp/<shot>.png` for the shots that show the change.
 3. Publish: `scripts/publish-shots <scratchpad>/shots <n> <shot>...` prints a Before/After Markdown table, one row per shot, linking the Forgejo raw URLs on this repo's `shots/<n>` branch. Push the shots to the orphan branch `shots/<n>` from a temporary worktree (never the PR branch, never a force-push), as in [publish and the shots branch](https://bosgame.tail5f8724.ts.net:9443/jprevc/software-factory/src/branch/main/docs/agents/factory-shots.md#publish-and-the-shots-branch). Put the rows that show the change in the PR's Evidence.
 
-Re-running either script replaces the shots, so redo both after a late fix.
+After a late fix, rerun `scripts/compare`, then commit the new shots on top of `origin/shots/<n>` and push again (never force-push). `publish-shots` pushes nothing, so the PR's images stay stale until that push.
