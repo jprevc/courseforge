@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Shim: the tool lives in tools/ (ADR 0017). FACTORY_TOOLS=<path to tools/> runs a local copy instead of main.
-# usage: scripts/publish-shots <out-dir> <url-prefix> <shot>...
+# Shim: the tool is factory-shots in software-factory's tools/ (docs/agents/factory-shots.md there).
+# usage: scripts/publish-shots <out-dir> <n> <shot>...
 set -euo pipefail
-if [ -n "${FACTORY_TOOLS:-}" ]; then
-  exec uv run --quiet --project "$FACTORY_TOOLS" factory-shots publish "$@"
-fi
-exec uvx --from "git+https://github.com/jprevc/software-factory#subdirectory=tools" factory-shots publish "$@"
+exec uv tool run --from "${FACTORY_TOOLS:-/opt/forgejo-factory/tools}" factory-shots publish "$@"

@@ -1,6 +1,8 @@
-# The adapter for factory-shots (jprevc/software-factory's tools/): how to start this app, and which pages to shoot.
+# The adapter for factory-shots (the Forgejo software-factory repo's tools/): how to start this app, and which pages to shoot.
 serve  = "scripts/demo-server {port} {db}"
 health = "/"
+forgejo = "https://bosgame.tail5f8724.ts.net:9443"
+repo    = "jprevc/courseforge"
 [pages]
 home = "/"
 browse = "/courses/"
