@@ -83,7 +83,7 @@ Course creation is **asynchronous** so the UI stays responsive while the LLM run
 
 1. **Submit** - User submits the topic; the server creates a `CourseGenerationJob` (status `pending`) and starts a **background thread** that calls the pydantic-ai agent.
 2. **Polling** - The user is redirected to the course list. Pending jobs are shown as “Generating…” cards; the page **polls** `GET /courses/api/job-status/<job_id>/` every few seconds.
-3. **Completion** - When the thread finishes, the job status becomes `complete` or `failed`, the `Course` is attached to the job, and a **Notification** is created (“Your course X is ready!” or an error message). The polling client sees the update and removes the “Generating…” card in either case. It does not reload the list: the user opens the new course from the notification, or reloads the page to see it in the list.
+3. **Completion** - When the thread finishes, the job status becomes `complete` or `failed` and a **Notification** is created. On success, the `Course` is attached to the job and the notification (“Your course X is ready!”) links to it; on failure, the notification is an error message with no course link. The polling client sees the update and removes the “Generating…” card in either case. It does not reload the list: the user opens the new course from the notification, or reloads the page to see it in the list.
 
 ## Project structure
 
