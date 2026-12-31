@@ -9,8 +9,9 @@ A learning platform where users create gamified courses on any topic. Courses ar
 ## Features
 
 - **User accounts**: Register, log in, dashboard
-- **Create course**: Enter a topic; an AI generates an overview, cheatsheet, and 5–8 exercises (multiple choice and matching pairs)
-- **Take courses**: Browse courses, start exercises, get feedback, track progress (X/Y completed)
+- **Create course**: Enter a topic, a difficulty level and optional additional instructions; an AI generates an overview, a cheatsheet, and exercises (multiple choice and matching pairs), flashcards or both. Choose how many of each, or let the agent decide
+- **Notifications**: Get notified in the app when your course is ready
+- **Take courses**: Browse courses, start exercises, get feedback, track progress (X/Y completed), study flashcards
 - **Reuse**: Once created, a course can be used by any user
 
 ## Setup
@@ -56,9 +57,10 @@ A learning platform where users create gamified courses on any topic. Courses ar
 ## Creating a course
 
 1. Log in, then go to **Create course**.
-2. Enter a topic (e.g. "Python list comprehensions").
-3. Wait for the agent to generate the course (may take 10–30 seconds).
-4. You are redirected to the course page; you can start exercises or share the link.
+2. Enter a topic (e.g. "Python list comprehensions") and pick a difficulty. Optionally add instructions for the agent.
+3. Choose exercises, flashcards or both, and how many of each (or leave it to the agent).
+4. Submit the form. You return to the course list, where a "Generating…" card shows while the agent works (may take 10–30 seconds).
+5. When the course is ready, a notification appears under the bell in the header. Click it to open the course, then start learning or share the link. If generation fails, a notification tells you so.
 
 ## Screenshots
 
@@ -81,7 +83,7 @@ Course creation is **asynchronous** so the UI stays responsive while the LLM run
 
 1. **Submit** - User submits the topic; the server creates a `CourseGenerationJob` (status `pending`) and starts a **background thread** that calls the pydantic-ai agent.
 2. **Polling** - The user is redirected to the course list. Pending jobs are shown as “Generating…” cards; the page **polls** `GET /courses/api/job-status/<job_id>/` every few seconds.
-3. **Completion** - When the thread finishes, the job status becomes `complete` or `failed`, the `Course` is attached to the job, and a **Notification** is created (“Your course X is ready!” or an error message). The polling client sees the update and refreshes the list (or removes the card on failure).
+3. **Completion** - When the thread finishes, the job status becomes `complete` or `failed`, the `Course` is attached to the job, and a **Notification** is created (“Your course X is ready!” or an error message). The polling client sees the update and removes the “Generating…” card in either case. It does not reload the list: the user opens the new course from the notification, or reloads the page to see it in the list.
 
 ## Project structure
 
